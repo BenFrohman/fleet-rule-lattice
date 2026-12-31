@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-private:
+    if: github.event.repository.private == true
+    runs-on: [self-hosted, ben-private]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run synthetic demo
+        run: python3 examples/demo.py
+      - name: Run CLI smoke check
+        run: |
+          TMPDB="$(mktemp -u /tmp/lattice-ci-XXXXXX.db)"
+          trap 'rm -f "$TMPDB" "$TMPDB-wal" "$TMPDB-shm"' EXIT
+          python3 scripts/lattice --db "$TMPDB" init
+          python3 scripts/lattice --db "$TMPDB" audit --verify
+
+  test-public:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run synthetic demo
+        run: python3 examples/demo.py
+      - name: Run CLI smoke check
+        run: |
+          TMPDB="$(mktemp -u /tmp/lattice-ci-XXXXXX.db)"
+          trap 'rm -f "$TMPDB" "$TMPDB-wal" "$TMPDB-shm"' EXIT
+          python3 scripts/lattice --db "$TMPDB" init
+          python3 scripts/lattice --db "$TMPDB" audit --verify

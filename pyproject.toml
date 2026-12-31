@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fleet-rule-lattice"
+version = "0.1.0"
+description = "Typed, checkable rule constitution with provenance and hash-chained receipts for AI agent fleets."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+lattice = "fleet_rule_lattice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
